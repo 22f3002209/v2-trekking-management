@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Trekking Management Application</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <!-- Vue -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+
+    <!-- Vue Router -->
+    <script src="https://unpkg.com/vue-router@3.5.4/dist/vue-router.js"></script>
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+
+</head>
+
+<body>
+
+    <div id="app">
+        <router-view></router-view>
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- Components -->
+    <!-- ================================================= -->
+
+    <script src="/static/components/Navbar.js"></script>
+
+
+    <!-- ================================================= -->
+    <!-- Public Pages -->
+    <!-- ================================================= -->
+
+    <script src="/static/pages/HomePage.js"></script>
+    <script src="/static/pages/AdminLogin.js"></script>
+    <script src="/static/pages/StaffLogin.js"></script>
+    <script src="/static/pages/TrekkerLogin.js"></script>
+    <script src="/static/pages/Register.js"></script>
+
+
+    <!-- ================================================= -->
+    <!-- Admin Pages -->
+    <!-- ================================================= -->
+
+    <script src="/static/pages/AdminDashboard.js"></script>
+
+    <script src="/static/pages/AdminTreks.js"></script>
+    <script src="/static/pages/AdminAddTrek.js"></script>
+    <script src="/static/pages/AdminViewTrek.js"></script>
+    <script src="/static/pages/AdminEditTrek.js"></script>
+
+
+    <script src="/static/pages/AdminStaff.js"></script>
+    <script src="/static/pages/AdminAddStaff.js"></script>
+    <script src="/static/pages/AdminEditStaff.js"></script>
+    <script src="/static/pages/AdminViewStaff.js"></script>
+
+    <script src="/static/pages/AdminUsers.js"></script>
+    <script src="/static/pages/AdminViewUser.js"></script>
+
+    <script src="/static/pages/AdminBookings.js"></script>
+    <script src="/static/pages/AdminViewBooking.js"></script>
+
+    <script src="/static/pages/AdminHistory.js"></script> 
+    <script src="/static/pages/AdminViewHistory.js"></script> 
+
+    <script src="/static/pages/AdminReports.js"></script> 
+
+    <script src="/static/pages/AdminSearch.js"></script> 
+
+
+    <!-- ================================================= -->
+    <!-- Staff Pages -->
+    <!-- ================================================= -->
+
+    <script src="/static/pages/StaffDashboard.js"></script>
+    <script src="/static/pages/StaffViewTrek.js"></script>
+    <script src="/static/pages/StaffUpdateTrek.js"></script>
+    <script src="/static/pages/StaffParticipants.js"></script>
+    <script src="/static/pages/StaffViewParticipants.js"></script> 
+
+
+    <!-- ================================================= -->
+    <!-- Trekker Pages -->
+    <!-- ================================================= -->
+
+    <script src="/static/pages/TrekkerDashboard.js"></script>
+    <script src="/static/pages/TrekkerViewTrek.js"></script>
+    <script src="/static/pages/TrekkerSearchTreks.js"></script>
+    <script src="/static/pages/TrekkerBookings.js"></script>
+    <script src="/static/pages/TrekkerHistory.js"></script>
+    <script src="/static/pages/TrekkerProfile.js"></script>
+
+
+    <!-- ================================================= -->
+    <!-- Error Page -->
+    <!-- ================================================= -->
+
+    <!-- <script src="/static/pages/AccessDenied.js"></script> -->
+
+
+    <!-- ================================================= -->
+    <!-- Services -->
+    <!-- ================================================= -->
+
+    <script src="/static/services/api.js"></script>
+
+
+    <!-- ================================================= -->
+    <!-- Router -->
+    <!-- ================================================= -->
+
+    <script src="/static/utils/router.js"></script>
+
+
+    <!-- ================================================= -->
+    <!-- Vue App -->
+    <!-- ================================================= -->
+
+    <script>
+
+        new Vue({
+
+            router: window.router
+
+        }).$mount("#app")
+
+    </script>
+
+</body>
+
+</html>
