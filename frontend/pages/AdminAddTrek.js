@@ -153,24 +153,6 @@ Vue.component("admin-add-trek", {
 
                         </div>
 
-                        <div class="col-md-4 mb-3">                       
-                        <label class="form-label">Status</label>
-
-                        <select
-                            class="form-select"
-                            v-model="trek.status"
-                        >
-                            <option value="">Select Status</option>
-                            <option>Pending</option>
-                            <option>Approved</option>
-                            <option>Open</option>
-                            <option>Closed</option>
-                        </select>
-                        </div>
-                        
-                        
-
-
                         <div class="col-md-4 mb-3">
 
                             <label class="form-label">
@@ -256,8 +238,6 @@ Vue.component("admin-add-trek", {
                 start_date: "",
 
                 end_date: "",
-
-                status: "",
 
                 assigned_staff_id: ""
 

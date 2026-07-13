@@ -108,11 +108,11 @@ Vue.component("trekker-bookings", {
                                         class="badge"
                                         :class="{
 
+                                            'bg-secondary': booking.trek_status=='Pending',
+
+                                            'bg-info text-dark': booking.trek_status=='Approved',
+
                                             'bg-success': booking.trek_status=='Open',
-
-                                            'bg-warning text-dark': booking.trek_status=='Started',
-
-                                            'bg-info text-dark': booking.trek_status=='Ongoing',
 
                                             'bg-danger': booking.trek_status=='Closed',
 

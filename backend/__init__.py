@@ -1,9 +1,11 @@
 import os
 
 from flask import Flask
+from werkzeug.security import generate_password_hash
 
 from backend.config import Config
-from backend.extensions import db, cache
+from backend.extensions import db, cache, mail
+from backend.celery_app import init_celery
 
 # Base Directory
 BASE_DIR = os.path.abspath(
@@ -26,6 +28,7 @@ def create_app():
     # Initialize Extensions
     db.init_app(app)
     cache.init_app(app)
+    mail.init_app(app)
 
     # Database Initialization
     with app.app_context():
@@ -33,8 +36,6 @@ def create_app():
         from backend.models import User
 
         db.create_all()
-
-        from werkzeug.security import generate_password_hash
 
         admin = User.query.filter_by(role="admin").first()
 
@@ -56,5 +57,8 @@ def create_app():
     from backend.routes import routes_bp
 
     app.register_blueprint(routes_bp)
+
+    # Initialize Celery
+    init_celery(app)
 
     return app

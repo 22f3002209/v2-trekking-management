@@ -62,7 +62,8 @@ class Trek(db.Model):
     status = db.Column(db.String(20), default="Pending", nullable=False)
     created_on = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
-    assigned_staff_id = db.Column(db.Integer,
+    assigned_staff_id = db.Column(
+        db.Integer,
         db.ForeignKey("user.id"),
         nullable=False
     )
@@ -89,7 +90,8 @@ class Booking(db.Model):
     payment_status = db.Column(db.String(20), default="Pending", nullable=False)
     trekker_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
 
-    trek_id = db.Column(db.Integer,
+    trek_id = db.Column(
+        db.Integer,
         db.ForeignKey("trek.id"),
         nullable=False
     )

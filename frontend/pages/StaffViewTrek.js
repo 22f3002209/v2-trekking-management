@@ -224,11 +224,17 @@ Vue.component("staff-view-trek", {
                             <span
                                 class="badge"
                                 :class="{
+
+                                    'bg-secondary': trek.status === 'Pending',
+
+                                    'bg-info text-dark': trek.status === 'Approved',
+
                                     'bg-success': trek.status === 'Open',
+
                                     'bg-danger': trek.status === 'Closed',
-                                    'bg-warning text-dark': trek.status === 'Started',
-                                    'bg-info text-dark': trek.status === 'Ongoing',
+
                                     'bg-dark': trek.status === 'Completed'
+
                                 }">
 
                                 {{ trek.status }}

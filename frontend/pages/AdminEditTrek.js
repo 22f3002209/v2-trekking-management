@@ -146,6 +146,8 @@ Vue.component("admin-edit-trek", {
                                 v-model="trek.status"
                             >
 
+                                <option value="">Select Status</option>
+                                
                                 <option>Pending</option>
                                 <option>Approved</option>
                                 <option>Open</option>

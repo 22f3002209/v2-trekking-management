@@ -391,4 +391,14 @@ window.api = {
 
     },
 
+    exportHistory(){
+
+        return fetch("/trekker/export",{
+
+            method:"POST"
+
+        })
+
+    }
+
 }

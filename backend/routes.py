@@ -6,7 +6,10 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 
 from backend.extensions import db
+from backend.extensions import cache
 from backend.models import User, Trek, Booking, TrekHistory
+from backend.tasks import daily_trek_reminder, monthly_admin_report, export_trek_history_csv
+
 
 from sqlalchemy import or_
 
@@ -178,6 +181,8 @@ def register():
     db.session.add(new_user)
     db.session.commit()
 
+    cache.clear()
+
     # Registration successful
     return jsonify({
         "success": True,
@@ -267,6 +272,7 @@ def logout():
 @routes_bp.route("/admin/dashboard", methods=["GET"])
 @login_required
 @role_required("admin")
+@cache.cached(timeout=120)
 def admin_dashboard():
 
     # Count total treks
@@ -385,6 +391,7 @@ def search():
 @routes_bp.route("/admin/history", methods=["GET"])
 @login_required
 @role_required("admin")
+@cache.cached(timeout=180)
 def view_history():
 
     histories = TrekHistory.query.order_by(
@@ -473,6 +480,33 @@ def history_details(history_id):
 
     }),200
 
+# _________Scheduled Jobs_________
+
+# Daily Reminder
+@routes_bp.route("/admin/test-reminder")
+@login_required
+@role_required("admin")
+def test_reminder():
+
+    daily_trek_reminder.delay()
+
+    return jsonify({
+        "success": True,
+        "message": "Reminder task started."
+    }), 200
+
+# Monthly Report
+@routes_bp.route("/admin/test-report")
+@login_required
+@role_required("admin")
+def test_report():
+
+    monthly_admin_report.delay()
+
+    return jsonify({
+        "success": True,
+        "message": "Monthly report generation started."
+    }), 200
 
 # _________About Staff_________
 
@@ -541,6 +575,8 @@ def add_staff():
     db.session.add(new_staff)
     db.session.commit()
 
+    cache.clear()
+
     # Staff added successfully
     return jsonify({
         "success": True,
@@ -551,6 +587,7 @@ def add_staff():
 @routes_bp.route("/admin/staff", methods=["GET"])
 @login_required
 @role_required("admin")
+@cache.cached(timeout=300)
 def manage_staff():
 
     # Get all staff
@@ -570,7 +607,7 @@ def manage_staff():
             "contact": staff.contact,
             "experience": staff.experience,
             "is_active": staff.is_active,
-            "created_on": staff.created_on
+            "created_on": staff.created_on.strftime("%Y-%m-%d")
         })
 
     # Return all staff
@@ -607,7 +644,7 @@ def staff_details(staff_id):
             "contact": staff.contact,
             "experience": staff.experience,
             "is_active": staff.is_active,
-            "created_on": staff.created_on
+            "created_on": staff.created_on.strftime("%Y-%m-%d")
         }
     }), 200
 
@@ -647,6 +684,8 @@ def edit_staff(staff_id):
     # Save changes
     db.session.commit()
 
+    cache.clear()
+
     # Return response
     return jsonify({
         "success": True,
@@ -674,6 +713,8 @@ def toggle_staff_status(staff_id):
 
     # Save changes
     db.session.commit()
+
+    cache.clear()
 
     # Return response
     return jsonify({
@@ -791,9 +832,9 @@ def add_trek():
         name=name,
         location=location,
         difficulty=difficulty,
-        duration=duration,
-        total_slots=total_slots,
-        available_slots=total_slots,
+        duration=int(duration),
+        total_slots=int(total_slots),
+        available_slots=int(total_slots),
         description=description,
         start_date=start_date,
         end_date=end_date,
@@ -804,6 +845,8 @@ def add_trek():
     # Save into database
     db.session.add(new_trek)
     db.session.commit()
+
+    cache.clear()
 
     # Trek created successfully
     return jsonify({
@@ -856,6 +899,22 @@ def edit_trek(trek_id):
     end_date = data.get("end_date")
     assigned_staff_id = data.get("assigned_staff_id")
     status = data.get("status")
+
+    # Validate trek status
+    allowed_status = [
+        "Pending",
+        "Approved",
+        "Open",
+        "Closed",
+        "Completed"
+    ]
+
+    if status not in allowed_status:
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid trek status."
+        }), 400
 
     # Validate required fields
     if not all([
@@ -953,8 +1012,8 @@ def edit_trek(trek_id):
     trek.name = name
     trek.location = location
     trek.difficulty = difficulty
-    trek.duration = duration
-    trek.total_slots = total_slots
+    trek.duration = int(duration)
+    trek.total_slots = int(total_slots)
     trek.description = description
     trek.start_date = start_date
     trek.end_date = end_date
@@ -963,6 +1022,8 @@ def edit_trek(trek_id):
 
     # Save changes
     db.session.commit()
+
+    cache.clear()
 
     # Return response
     return jsonify({
@@ -974,6 +1035,7 @@ def edit_trek(trek_id):
 @routes_bp.route("/admin/treks", methods=["GET"])
 @login_required
 @role_required("admin")
+@cache.cached(timeout=300)
 def manage_treks():
 
     # Get all treks
@@ -1102,6 +1164,8 @@ def delete_trek(trek_id):
     db.session.delete(trek)
     db.session.commit()
 
+    cache.clear()
+
     # Return response
     return jsonify({
         "success": True,
@@ -1115,6 +1179,7 @@ def delete_trek(trek_id):
 @routes_bp.route("/admin/users", methods=["GET"])
 @login_required
 @role_required("admin")
+@cache.cached(timeout=300)
 def manage_users():
 
     # Get all trekkers
@@ -1182,7 +1247,7 @@ def user_details(user_id):
             "emergency_contact": user.emergency_contact,
             "emergency_contact_relation": user.emergency_contact_relation,
             "is_active": user.is_active,
-            "created_on": user.created_on,
+            "created_on": user.created_on.strftime("%Y-%m-%d"),
             "total_bookings": total_bookings,
             "completed_treks": completed_treks
         }
@@ -1210,6 +1275,8 @@ def toggle_user_status(user_id):
     # Save changes
     db.session.commit()
 
+    cache.clear()
+
     # Return response
     return jsonify({
         "success": True,
@@ -1225,6 +1292,7 @@ def toggle_user_status(user_id):
 @routes_bp.route("/admin/bookings", methods=["GET"])
 @login_required
 @role_required("admin")
+@cache.cached(timeout=300)
 def manage_bookings():
 
     bookings = Booking.query.order_by(
@@ -1316,6 +1384,7 @@ def booking_details(booking_id):
 @routes_bp.route("/admin/reports", methods=["GET"])
 @login_required
 @role_required("admin")
+@cache.cached(timeout=300)
 def reports():
 
     total_treks = Trek.query.count()
@@ -1338,9 +1407,7 @@ def reports():
         status="Cancelled"
     ).count()
 
-    completed_bookings = Booking.query.filter_by(
-        status="Completed"
-    ).count()
+    completed_bookings = TrekHistory.query.count()
 
     popular_trek = db.session.query(
         Trek.name,
@@ -1389,6 +1456,7 @@ def reports():
 @routes_bp.route("/staff/dashboard", methods=["GET"])
 @login_required
 @role_required("staff")
+@cache.cached(timeout=120)
 def staff_dashboard():
 
     # Get logged-in staff
@@ -1414,7 +1482,7 @@ def staff_dashboard():
 
     total_registered_trekkers = Booking.query.join(Trek).filter(
         Trek.assigned_staff_id == current_user.id,
-        Booking.status == "Booked"
+        Booking.status.in_(["Booked", "Completed"])
     ).count()
 
     trek_list = []
@@ -1422,9 +1490,9 @@ def staff_dashboard():
     # Prepare trek data
     for trek in treks:
 
-        registered_users = Booking.query.filter_by(
-            trek_id=trek.id,
-            status="Booked"
+        registered_users = Booking.query.filter(
+            Booking.trek_id == trek.id,
+            Booking.status.in_(["Booked", "Completed"])
         ).count()
 
         trek_list.append({
@@ -1586,10 +1654,9 @@ def update_trek(trek_id):
         }), 400
 
     allowed_status = [
+        "Approved",
         "Open",
         "Closed",
-        "Started",
-        "Ongoing",
         "Completed"
     ]
 
@@ -1605,13 +1672,11 @@ def update_trek(trek_id):
 
     valid_transitions = {
 
-        "Open": ["Closed", "Started"],
+        "Approved": ["Open"],
 
-        "Closed": ["Open"],
+        "Open": ["Closed"],
 
-        "Started": ["Ongoing"],
-
-        "Ongoing": ["Completed"],
+        "Closed": ["Completed"],
 
         "Completed": []
 
@@ -1627,7 +1692,7 @@ def update_trek(trek_id):
             }), 400
 
     # Update trek
-    trek.available_slots = available_slots
+    trek.available_slots = int(available_slots)
     trek.status = status
 
     # If trek is completed
@@ -1665,6 +1730,8 @@ def update_trek(trek_id):
                 db.session.add(history)
 
     db.session.commit()
+
+    cache.clear()
 
     return jsonify({
         "success": True,
@@ -1769,6 +1836,7 @@ def participant_details(trekker_id):
 @routes_bp.route("/trekker/dashboard", methods=["GET"])
 @login_required
 @role_required("trekker")
+@cache.cached(timeout=120)
 def trekker_dashboard():
 
     # Get logged-in trekker
@@ -1887,7 +1955,7 @@ def edit_profile():
 
     # Update profile
     current_user.name = name
-    current_user.age = age
+    current_user.age = int(age)
     current_user.gender = gender
     current_user.contact = contact
     current_user.emergency_contact = emergency_contact
@@ -1895,6 +1963,8 @@ def edit_profile():
 
     # Save changes
     db.session.commit()
+
+    cache.clear()
 
     # Return response
     return jsonify({
@@ -1906,6 +1976,7 @@ def edit_profile():
 @routes_bp.route("/trekker/search", methods=["GET"])
 @login_required
 @role_required("trekker")
+@cache.memoize(timeout=300)
 def search_treks():
 
     location = request.args.get("location")
@@ -2051,17 +2122,18 @@ def book_trek(trek_id):
 
     )
 
-    trek.available_slots -= 1
+    trek.available_slots = trek.available_slots - 1
 
     db.session.add(booking)
     db.session.commit()
+
+    cache.clear()
 
     return jsonify({
         "success": True,
         "message": "Trek booked successfully."
     }),201
 
-# My Bookings
 # My Bookings
 @routes_bp.route("/trekker/bookings", methods=["GET"])
 @login_required
@@ -2137,6 +2209,8 @@ def cancel_booking(booking_id):
 
     db.session.commit()
 
+    cache.clear()
+
     return jsonify({
         "success": True,
         "message": "Booking cancelled successfully."
@@ -2175,4 +2249,20 @@ def trekking_history():
     return jsonify({
         "success": True,
         "history": history_list
+    }),200
+
+# _________Export csv_________
+
+@routes_bp.route("/trekker/export", methods=["POST"])
+@login_required
+@role_required("trekker")
+def export_trek_history():
+
+    current_user = get_current_user()
+
+    export_trek_history_csv.delay(current_user.id)
+
+    return jsonify({
+        "success": True,
+        "message": "CSV export started. You will receive it through email."
     }),200

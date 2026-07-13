@@ -24,6 +24,18 @@ Vue.component("trekker-history", {
 
             </div>
 
+            <div class="text-end mb-3">
+
+                <button
+                    class="btn btn-success"
+                    @click="exportCSV">
+
+                    Export CSV
+
+                </button>
+
+            </div>
+
             <div class="card shadow">
 
                 <div class="card-header bg-success text-white">
@@ -159,6 +171,28 @@ Vue.component("trekker-history", {
                     alert(data.message)
 
                 }
+
+            }
+
+            catch(error){
+
+                console.error(error)
+
+                alert("Something went wrong.")
+
+            }
+
+        },
+        
+        async exportCSV(){
+
+            try{
+
+                const response = await window.api.exportHistory()
+
+                const data = await response.json()
+
+                alert(data.message)
 
             }
 

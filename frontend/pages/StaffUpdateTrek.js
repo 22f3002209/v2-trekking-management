@@ -85,35 +85,15 @@ Vue.component("staff-update-trek", {
                                     class="form-select"
                                     v-model="trek.status">
 
-                                    <option>
+                                    <option value="" disabled>Select Status</option>
 
-                                        Open
+                                    <option>Approved</option>
 
-                                    </option>
+                                    <option>Open</option>
 
-                                    <option>
+                                    <option>Closed</option>
 
-                                        Closed
-
-                                    </option>
-
-                                    <option>
-
-                                        Started
-
-                                    </option>
-
-                                    <option>
-
-                                        Ongoing
-
-                                    </option>
-
-                                    <option>
-
-                                        Completed
-
-                                    </option>
+                                    <option>Completed</option>
 
                                 </select>
 
