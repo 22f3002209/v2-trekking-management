@@ -2149,6 +2149,7 @@ def book_trek(trek_id):
             "message": "No slots available."
         }),400
 
+    # Prevent duplicate booking
     existing_booking = Booking.query.filter_by(
         trek_id=trek.id,
         trekker_id=current_user.id,
@@ -2161,6 +2162,29 @@ def book_trek(trek_id):
             "success": False,
             "message": "You have already booked this trek."
         }),409
+    
+    # Prevent overlapping trek bookings
+    booked_treks = (
+        Trek.query
+        .join(Booking)
+        .filter(
+            Booking.trekker_id == current_user.id,
+            Booking.status == "Booked"
+        )
+        .all()
+    )
+
+    for booked_trek in booked_treks:
+
+        if (
+            trek.start_date <= booked_trek.end_date and
+            trek.end_date >= booked_trek.start_date
+        ):
+
+            return jsonify({
+                "success": False,
+                "message": f"You have already booked another trek ({booked_trek.name}) during the same dates."
+            }), 409
 
     booking = Booking(
 
