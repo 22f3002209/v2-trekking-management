@@ -414,10 +414,6 @@ def view_history():
 
             "completed_on": history.completed_on.strftime("%Y-%m-%d"),
 
-            "rating": history.rating,
-
-            "feedback": history.feedback
-
         })
 
     return jsonify({
@@ -471,10 +467,6 @@ def history_details(history_id):
             "duration": history.trek.duration,
 
             "completed_on":history.completed_on.strftime("%Y-%m-%d"),
-
-            "rating":history.rating,
-
-            "feedback":history.feedback
 
         }
 
@@ -1315,8 +1307,6 @@ def manage_bookings():
 
             "status": booking.status,
 
-            "payment_status": booking.payment_status
-
         })
 
     return jsonify({
@@ -1372,8 +1362,6 @@ def booking_details(booking_id):
             "booking_date": booking.booking_date.strftime("%Y-%m-%d"),
 
             "status": booking.status,
-
-            "payment_status": booking.payment_status
 
         }
 
@@ -1456,15 +1444,15 @@ def reports():
 @routes_bp.route("/staff/dashboard", methods=["GET"])
 @login_required
 @role_required("staff")
-@cache.cached(timeout=120)
 def staff_dashboard():
 
     # Get logged-in staff
     current_user = get_current_user()
 
     # Get assigned treks
-    treks = Trek.query.filter_by(
-        assigned_staff_id=current_user.id
+    treks = Trek.query.filter(
+        Trek.assigned_staff_id == current_user.id,
+        Trek.status.in_(["Approved", "Open", "Closed"])
     ).order_by(Trek.start_date).all()
 
     # Dashboard Statistics
@@ -1560,9 +1548,9 @@ def staff_trek_details(trek_id):
             "message": "Trek not found."
         }), 404
 
-    registered_count = Booking.query.filter_by(
-        trek_id=trek.id,
-        status="Booked"
+    registered_count = Booking.query.filter(
+        Booking.trek_id == trek.id,
+        Booking.status.in_(["Booked", "Completed"])
     ).count()
 
     return jsonify({
@@ -1654,7 +1642,6 @@ def update_trek(trek_id):
         }), 400
 
     allowed_status = [
-        "Approved",
         "Open",
         "Closed",
         "Completed"
@@ -1758,10 +1745,21 @@ def participants(trek_id):
             "message":"Trek not found."
         }),404
 
-    bookings = Booking.query.filter_by(
-        trek_id=trek.id,
-        status="Booked"
-    ).all()
+    # Show only completed participants for completed treks
+    if trek.status == "Completed":
+
+        bookings = Booking.query.filter_by(
+            trek_id=trek.id,
+            status="Completed"
+        ).all()
+
+    # Show current bookings for ongoing treks
+    else:
+
+        bookings = Booking.query.filter_by(
+            trek_id=trek.id,
+            status="Booked"
+        ).all()
 
     participant_list=[]
 
@@ -1798,7 +1796,7 @@ def participant_details(trekker_id):
     # Check whether the participant belongs to any trek assigned to this staff
     booking = Booking.query.join(Trek).filter(
         Booking.trekker_id == trekker_id,
-        Booking.status == "Booked",
+        Booking.status.in_(["Booked", "Completed"]),
         Trek.assigned_staff_id == current_user.id
     ).first()
 
@@ -1824,6 +1822,57 @@ def participant_details(trekker_id):
             "emergency_contact": trekker.emergency_contact,
             "emergency_contact_relation": trekker.emergency_contact_relation
         }
+    }), 200
+
+
+# Staff History
+@routes_bp.route("/staff/history", methods=["GET"])
+@login_required
+@role_required("staff")
+def staff_history():
+
+    current_user = get_current_user()
+
+    completed_treks = Trek.query.filter_by(
+        assigned_staff_id=current_user.id,
+        status="Completed"
+    ).order_by(
+        Trek.end_date.desc()
+    ).all()
+
+    history = []
+
+    for trek in completed_treks:
+
+        participants = Booking.query.filter(
+            Booking.trek_id == trek.id,
+            Booking.status == "Completed"
+        ).count()
+
+        history.append({
+
+            "id": trek.id,
+
+            "name": trek.name,
+
+            "location": trek.location,
+
+            "difficulty": trek.difficulty,
+
+            "duration": trek.duration,
+
+            "completed_on": trek.end_date.strftime("%Y-%m-%d"),
+
+            "participants": participants
+
+        })
+
+    return jsonify({
+
+        "success": True,
+
+        "history": history
+
     }), 200
 
 
@@ -1976,7 +2025,6 @@ def edit_profile():
 @routes_bp.route("/trekker/search", methods=["GET"])
 @login_required
 @role_required("trekker")
-@cache.memoize(timeout=300)
 def search_treks():
 
     location = request.args.get("location")
@@ -2234,15 +2282,19 @@ def trekking_history():
 
         history_list.append({
 
+            "trek_id": trek.trek.id,
+
             "trek_name": trek.trek.name,
 
             "location": trek.trek.location,
 
+            "difficulty": trek.trek.difficulty,
+
+            "duration": trek.trek.duration,
+
+            "staff_name": trek.trek.staff.name,
+
             "completed_on": trek.completed_on.strftime("%Y-%m-%d"),
-
-            "rating": trek.rating,
-
-            "feedback": trek.feedback
 
         })
 

@@ -87,8 +87,6 @@ Vue.component("staff-update-trek", {
 
                                     <option value="" disabled>Select Status</option>
 
-                                    <option>Approved</option>
-
                                     <option>Open</option>
 
                                     <option>Closed</option>

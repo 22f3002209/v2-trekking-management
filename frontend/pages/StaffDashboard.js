@@ -233,18 +233,18 @@ Vue.component("staff-dashboard", {
                                     </router-link>
 
                                     <router-link
-                                        :to="'/staff/update-trek/' + trek.id"
-                                        class="btn btn-warning btn-sm me-2">
-
-                                        Update
-
-                                    </router-link>
-
-                                    <router-link
                                         :to="'/staff/participants/' + trek.id"
                                         class="btn btn-dark btn-sm">
 
                                         Participants
+
+                                    </router-link>
+                                    
+                                    <router-link
+                                        :to="'/staff/update-trek/' + trek.id"
+                                        class="btn btn-warning btn-sm me-2">
+
+                                        Update
 
                                     </router-link>
 

@@ -44,8 +44,6 @@ Vue.component("admin-bookings", {
 
                                 <th>Status</th>
 
-                                <th>Payment</th>
-
                                 <th>Action</th>
 
                             </tr>
@@ -97,24 +95,6 @@ Vue.component("admin-bookings", {
                                         }">
 
                                         {{ booking.status }}
-
-                                    </span>
-
-                                </td>
-
-                                <td>
-
-                                    <span
-                                        class="badge"
-                                        :class="{
-
-                                            'bg-success':booking.payment_status==='Paid',
-
-                                            'bg-warning text-dark':booking.payment_status==='Pending'
-
-                                        }">
-
-                                        {{ booking.payment_status }}
 
                                     </span>
 

@@ -256,14 +256,6 @@ Vue.component("staff-view-trek", {
 
                         </router-link>
 
-                        <router-link
-                            :to="'/staff/update-trek/' + trek.id"
-                            class="btn btn-warning">
-
-                            Update Trek
-
-                        </router-link>
-
                     </div>
 
                 </div>

@@ -34,7 +34,7 @@ template:`
 
             <div class="card-body">
 
-                <div class="row border-bottom py-2">
+                <div class="row py-2">
 
                     <div class="col-md-4">
 
@@ -50,7 +50,7 @@ template:`
 
                 </div>
 
-                <div class="row border-bottom py-2">
+                <div class="row py-2">
 
                     <div class="col-md-4">
 
@@ -66,7 +66,7 @@ template:`
 
                 </div>
 
-                <div class="row border-bottom py-2">
+                <div class="row py-2">
 
                     <div class="col-md-4">
 
@@ -82,7 +82,7 @@ template:`
 
                 </div>
 
-                <div class="row border-bottom py-2">
+                <div class="row py-2">
 
                     <div class="col-md-4">
 
@@ -98,7 +98,7 @@ template:`
 
                 </div>
 
-                <div class="row border-bottom py-2">
+                <div class="row py-2">
 
                     <div class="col-md-4">
 
@@ -114,7 +114,7 @@ template:`
 
                 </div>
 
-                <div class="row border-bottom py-2">
+                <div class="row py-2">
 
                     <div class="col-md-4">
 
@@ -130,7 +130,7 @@ template:`
 
                 </div>
 
-                <div class="row border-bottom py-2">
+                <div class="row py-2">
 
                     <div class="col-md-4">
 
@@ -146,7 +146,7 @@ template:`
 
                 </div>
 
-                <div class="row border-bottom py-2">
+                <div class="row py-2">
 
                     <div class="col-md-4">
 
@@ -162,7 +162,7 @@ template:`
 
                 </div>
 
-                <div class="row border-bottom py-2">
+                <div class="row py-2">
 
                     <div class="col-md-4">
 
@@ -178,7 +178,7 @@ template:`
 
                 </div>
 
-                <div class="row border-bottom py-2">
+                <div class="row py-2">
 
                     <div class="col-md-4">
 
@@ -194,7 +194,7 @@ template:`
 
                 </div>
 
-                <div class="row border-bottom py-2">
+                <div class="row py-2">
 
                     <div class="col-md-4">
 
@@ -213,31 +213,6 @@ template:`
                             }">
 
                             {{ booking.status }}
-
-                        </span>
-
-                    </div>
-
-                </div>
-
-                <div class="row py-2">
-
-                    <div class="col-md-4">
-
-                        <strong>Payment Status</strong>
-
-                    </div>
-
-                    <div class="col-md-8">
-
-                        <span
-                            class="badge"
-                            :class="{
-                                'bg-success': booking.payment_status=='Paid',
-                                'bg-warning text-dark': booking.payment_status=='Pending'
-                            }">
-
-                            {{ booking.payment_status }}
 
                         </span>
 

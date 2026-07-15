@@ -185,6 +185,12 @@ Vue.component("navbar", {
                             </router-link>
                         </li>
 
+                        <li>
+                            <router-link class="nav-link" to="/staff/history">
+                                History
+                            </router-link>
+                        </li>
+
                         <li class="nav-item">
 
                             <a

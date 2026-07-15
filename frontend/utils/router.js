@@ -54,6 +54,8 @@ const routes = [
 
   { path: "/staff/view-participant/:id", component: Vue.component("staff-view-participant") },
 
+  { path:"/staff/history", component:Vue.component("staff-history") },
+
 
   // =================================================
   // Trekker Pages

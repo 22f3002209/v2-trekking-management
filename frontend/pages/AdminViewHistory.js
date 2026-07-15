@@ -80,10 +80,6 @@ template:`
 
                                 <th>Email</th>
 
-                                <th>Rating</th>
-
-                                <th>Feedback</th>
-
                             </tr>
 
                         </thead>
@@ -95,42 +91,6 @@ template:`
                                 <td>{{ history.trekker_name }}</td>
 
                                 <td>{{ history.trekker_email }}</td>
-
-                                <td>
-
-                                    <span v-if="history.rating">
-
-                                        ⭐ {{ history.rating }}/5
-
-                                    </span>
-
-                                    <span
-                                        v-else
-                                        class="text-muted">
-
-                                        N/A
-
-                                    </span>
-
-                                </td>
-
-                                <td>
-
-                                    <span v-if="history.feedback">
-
-                                        {{ history.feedback }}
-
-                                    </span>
-
-                                    <span
-                                        v-else
-                                        class="text-muted">
-
-                                        N/A
-
-                                    </span>
-
-                                </td>
 
                             </tr>
 

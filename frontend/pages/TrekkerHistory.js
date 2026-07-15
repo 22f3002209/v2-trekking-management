@@ -60,11 +60,13 @@ Vue.component("trekker-history", {
 
                                 <th>Location</th>
 
+                                <th>Difficulty</th>
+
+                                <th>Duration</th>
+
+                                <th>Trek Staff</th>
+
                                 <th>Completed On</th>
-
-                                <th>Rating</th>
-
-                                <th>Feedback</th>
 
                             </tr>
 
@@ -76,35 +78,17 @@ Vue.component("trekker-history", {
                                 v-for="trek in history"
                                 :key="trek.completed_on + trek.trek_name">
 
-                                <td>
+                                <td>{{ trek.trek_name }}</td>
 
-                                    {{ trek.trek_name }}
+                                <td>{{ trek.location }}</td>
 
-                                </td>
+                                <td>{{ trek.difficulty }}</td>
 
-                                <td>
+                                <td>{{ trek.duration }} Days</td>
 
-                                    {{ trek.location }}
+                                <td>{{ trek.staff_name }}</td>
 
-                                </td>
-
-                                <td>
-
-                                    {{ trek.completed_on }}
-
-                                </td>
-
-                                <td>
-
-                                    {{ trek.rating || "-" }}
-
-                                </td>
-
-                                <td>
-
-                                    {{ trek.feedback || "-" }}
-
-                                </td>
+                                <td>{{ trek.completed_on }}</td>
 
                             </tr>
 
